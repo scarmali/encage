@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "If you use enCAGE, please cite it using the metadata below."
+title: "enCAGE: Cargo Assessment for Guided Encapsulation"
+abstract: >-
+  Predicts the likely ferritin-nanocage encapsulation outcome for a protein
+  cargo from its PDB structure, using steric compatibility, electrostatic
+  complementarity and structural organisation. A heuristic design aid for
+  triaging candidate cargos, calibrated on equine apoferritin under pH cycling.
+type: software
+version: 0.1.0
+date-released: "2026-07-30"
+license: MIT
+repository-code: "https://github.com/scarmali/encage"
+url: "https://encage.app"
+authors:
+  - family-names: Li
+    given-names: Haocheng
+    affiliation: "School of Pharmacy, Queen's University Belfast"
+  - family-names: Carmali
+    given-names: Sheiliza
+    affiliation: "School of Pharmacy, Queen's University Belfast"
+    email: s.carmali@qub.ac.uk
+keywords:
+  - ferritin
+  - apoferritin
+  - protein encapsulation
+  - nanocage
+  - protein delivery
+  - structural bioinformatics
