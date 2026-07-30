@@ -3,6 +3,9 @@
 **Cargo Assessment for Guided Encapsulation** — predict the likely ferritin-nanocage
 encapsulation outcome for a protein cargo, from its PDB structure alone.
 
+[![Web app](https://img.shields.io/badge/web%20app-encage.app-2563eb)](https://encage.app)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
 `encage_core.py` implements the descriptor-guided framework described in:
 
 > Haocheng Li and Sheiliza Carmali. *A Descriptor-Guided Framework for Protein
@@ -171,6 +174,26 @@ num, label, notes = classify_regime(q=-18.9, dmax_nm=9.3, vol_ratio=0.28,
 `grid_vdw_volume` are available individually. `AnalysisError` is raised for
 unparseable or near-empty structures (fewer than 10 heavy atoms).
 
+### Version
+
+`encage_core.__version__` identifies the release. Bump the minor or major
+component when a prediction could change for the same input, the patch component
+otherwise — so a version match is a real guarantee that two runs are comparable.
+
+```python
+import encage_core
+encage_core.__version__   # '0.1.0'
+```
+
+Versions below `1.0.0` are pre-publication: the descriptor thresholds and output
+format may still change. **`1.0.0` is the release cited in the manuscript** — use
+it, or a later `1.x`, if you need results that match the paper.
+
+The web app reports the version it is running at
+[api.encage.app/api/health](https://api.encage.app/api/health) and in its About
+page footer, which is the quickest way to check that a result you got online
+matches the library version you have locally.
+
 ### Tuning thresholds
 
 `DEFAULTS` holds the four adjustable parameters — `cationic_threshold` (5.0),
@@ -215,15 +238,17 @@ functional retention alongside encapsulation efficiency.
 
 ## Web app
 
-A browser version of enCAGE — upload a PDB or enter a 4-character PDB ID, with the
-descriptor table, notes and CSV export rendered in the UI — is available at:
+No installation needed if you just want a prediction: **[encage.app](https://encage.app)**
+runs the same module in the browser. Upload a PDB file or type a 4-character PDB ID,
+set the multidomain flag, and get the descriptor table, notes and a CSV export.
 
-<!-- TODO: add the deployed app URL and its source repository -->
+The app wraps this module unchanged, so it and a local `analyze_pdb` call return
+identical results for identical inputs. The one caveat: the hosted version has no
+ChimeraX available, so it always uses the grid volume estimate unless you supply a
+solvent-excluded volume under Advanced options.
 
-- App: `https://...`
-- Source: `https://github.com/...`
-
-It wraps this same module unchanged, so both give identical calls for identical inputs.
+Source, and instructions for self-hosting it:
+[github.com/scarmali/encage\_webapp](https://github.com/scarmali/encage_webapp)
 
 ## Citation
 
@@ -242,5 +267,9 @@ School of Pharmacy, Queen's University Belfast, Belfast BT9 7BL, United Kingdom
 
 ## Licence
 
-<!-- TODO: choose a licence (MIT is the usual choice for research tools intended
-     to be reused) and add the corresponding LICENSE file to this repository. -->
+MIT — see [LICENSE](LICENSE). You are free to use, modify and redistribute enCAGE,
+including commercially, provided the copyright notice and licence text are retained.
+The software is provided "as is", without warranty of any kind.
+
+The licence does not require attribution beyond that notice, but if enCAGE contributes
+to published work, please cite the manuscript and the archived release as above.
