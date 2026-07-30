@@ -12,6 +12,14 @@ date-released: "2026-07-30"
 license: MIT
 repository-code: "https://github.com/scarmali/encage"
 url: "https://encage.app"
+doi: 10.5281/zenodo.21699917
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.21699917
+    description: "Concept DOI — resolves to the latest release"
+  - type: doi
+    value: 10.5281/zenodo.21699918
+    description: "DOI for version 0.1.0"
 authors:
   - family-names: Li
     given-names: Haocheng

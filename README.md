@@ -3,6 +3,7 @@
 **Cargo Assessment for Guided Encapsulation** — predict the likely ferritin-nanocage
 encapsulation outcome for a protein cargo, from its PDB structure alone.
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21699917.svg)](https://doi.org/10.5281/zenodo.21699917)
 [![Web app](https://img.shields.io/badge/web%20app-encage.app-2563eb)](https://encage.app)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
@@ -252,13 +253,18 @@ Source, and instructions for self-hosting it:
 
 ## Citation
 
-If you use enCAGE, please cite the manuscript above and the archived software release:
-
-<!-- TODO: replace with the Zenodo concept DOI once a GitHub release has been
-     archived. The concept DOI always resolves to the latest version. -->
+If you use enCAGE, please cite the manuscript above and the archived software:
 
 > Li, H. and Carmali, S. enCAGE: Cargo Assessment for Guided Encapsulation.
-> Zenodo. https://doi.org/XX.XXXX/zenodo.XXXXXXX
+> Zenodo. https://doi.org/10.5281/zenodo.21699917
+
+That is the **concept DOI**: it covers every release and always resolves to the
+latest. To cite one specific release instead, use its version DOI — v0.1.0 is
+[10.5281/zenodo.21699918](https://doi.org/10.5281/zenodo.21699918), and each
+later release gets its own, listed in the Versions box on the Zenodo record.
+
+A `CITATION.cff` is included, so GitHub's "Cite this repository" button will
+generate BibTeX or APA for you.
 
 ## Contact
 
