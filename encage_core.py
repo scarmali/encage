@@ -64,37 +64,29 @@ class AnalysisError(Exception):
 # --------------------------------------------------------------------------- #
 # Geometry
 # --------------------------------------------------------------------------- #
-# Hetero residues that are part of the protein chain and should be kept
-MODIFIED_RESIDUES = {"MSE", "SEC", "PYL"}
+def load_structure_from_path(pdb_path, chains=None):
+    """Parse a PDB file into heavy-atom coordinates.
 
-
-def load_structure_from_path(pdb_path, chains=None, strip_hetero=True):
-    """Parse heavy-atom coordinates from a PDB file.
-
-    chains       : optional iterable of chain IDs to retain (default: all).
-    strip_hetero : if True (default, matching the manuscript methods), remove
-                   crystallographic waters, ions, and ligands; modified amino
-                   acids (e.g. MSE) are retained as part of the protein.
+    chains: optional iterable of chain IDs to restrict to (default: all chains).
+    HETATM records (ligands, waters, ions) are always excluded.
     """
     structure = parser.get_structure("protein", pdb_path)
-    keep_chains = set(chains) if chains is not None else None
+    chain_set = set(chains) if chains is not None else None
     coords, elements = [], []
     for atom in structure.get_atoms():
         if atom.element == "H":
             continue
         residue = atom.get_parent()
-        if keep_chains is not None and residue.get_parent().id not in keep_chains:
+        if residue.id[0] != " ":
             continue
-        if (strip_hetero and residue.id[0] != " "
-                and residue.resname.strip() not in MODIFIED_RESIDUES):
+        if chain_set is not None and residue.get_parent().id not in chain_set:
             continue
         coords.append(atom.coord)
         elements.append(atom.element)
     if len(coords) < 10:
         raise AnalysisError(
-            "Fewer than 10 heavy atoms were parsed after chain/hetero filtering. "
-            "Check that the file is a valid PDB structure and that the requested "
-            "chains exist."
+            "Fewer than 10 heavy atoms were parsed from this file. Please check "
+            "that it is a valid, non-empty PDB structure file."
         )
     return structure, np.array(coords), elements
 
@@ -130,14 +122,11 @@ def relative_shape_anisotropy(eigvals):
 # --------------------------------------------------------------------------- #
 # Electrostatics
 # --------------------------------------------------------------------------- #
-def sequence_from_structure(structure, chains=None):
-    keep_chains = set(chains) if chains is not None else None
+def sequence_from_structure(structure):
     seq, unknown = [], []
     for res in structure.get_residues():
-        if keep_chains is not None and res.get_parent().id not in keep_chains:
+        if res.id[0] != " ":  # hetero / water
             continue
-        if res.id[0] != " " and res.resname.strip() not in MODIFIED_RESIDUES:
-            continue  # skip waters / ions / ligands, keep modified amino acids
         aa = THREE2ONE.get(res.resname.strip())
         if aa is None:
             unknown.append(res.resname.strip())
@@ -191,7 +180,23 @@ def grid_vdw_volume(coords, elements, spacing=0.9, max_atoms=8000):
 # --------------------------------------------------------------------------- #
 # Regime decision (identical logic/thresholds to ferritin_regime_predictor.py)
 # --------------------------------------------------------------------------- #
-def classify_regime(q, dmax_nm, vol_ratio, cfg):
+def classify_regime(q, dmax_nm, vol_ratio, cfg, multidomain=None):
+    """Electrostatics -> sterics -> structural-organisation regime call.
+
+    multidomain: only consulted for oversized cargo (Dmax > cavity) that has
+    already passed the electrostatic check. None means "not yet resolved" and
+    is reported as such rather than silently treated as Regime II.
+        True  -> Regime II (accommodation)
+        False -> "NE" / "Predicted: no encapsulation" (oversized + single-domain/rigid)
+        None  -> unresolved; caller must supply multidomain=True/False
+
+    Note on "NE": predicted non-encapsulation is deliberately NOT numbered as a
+    fourth regime. Regimes I-III are experimentally characterised; the oversized
+    single-domain/rigid branch falls outside all three and is a prediction of the
+    framework that remains to be tested (no such cargo was in the calibration
+    panel). The code is returned as "NE" so downstream consumers cannot mistake
+    it for a validated regime.
+    """
     notes = []
     if not np.isnan(q) and q >= cfg["cationic_threshold"]:
         notes.append("Strongly cationic surface favours charge-driven off-pathway assembly.")
@@ -210,23 +215,41 @@ def classify_regime(q, dmax_nm, vol_ratio, cfg):
                 % vol_ratio
             )
         return "I", "Efficient luminal encapsulation", notes
+
     notes.append(
         "Dmax exceeds the ~8 nm cavity: encapsulation depends on multidomain flexibility / "
         "adaptive packing, which cannot be judged from a single static structure."
     )
-    return "II", "Accommodation possible - structural-organisation dependent", notes
+    if multidomain is True:
+        return "II", "Accommodation possible - structural-organisation dependent", notes
+    if multidomain is False:
+        notes.append(
+            "Oversized cargo with single-domain/rigid architecture: adaptive packing is not "
+            "expected, so encapsulation is not predicted."
+        )
+        notes.append(
+            "This outcome falls outside Regimes I-III. It is a prediction of the framework "
+            "rather than an experimentally characterised regime, and remains to be tested."
+        )
+        return "NE", "Predicted: no encapsulation", notes
+    notes.append(
+        "oversized cargo; specify multidomain=True/False to resolve - Regime II if "
+        "multidomain/flexible, predicted non-encapsulation if single-domain rigid."
+    )
+    return "II/NE (unresolved)", "Unresolved - multidomain flag required", notes
 
 
 # --------------------------------------------------------------------------- #
 # Public entry point
 # --------------------------------------------------------------------------- #
 def analyze_pdb(pdb_path, stem, pH=None, cationic_threshold=None, overrides=None,
-                chains=None, strip_hetero=True):
+                 multidomain=None, chains=None):
     """Run the full descriptor + regime pipeline on one PDB file.
 
-    chains       : optional iterable of chain IDs to retain (default: all).
-    strip_hetero : remove waters/ions/ligands before analysis (default True).
-    overrides    : optional dict with any of 'net_charge', 'ses_volume_A3'.
+    overrides: optional dict with any of 'net_charge', 'ses_volume_A3' (floats).
+    multidomain: user-supplied per-cargo flag (True/False/None) consulted only
+        for oversized cargo; see classify_regime. Not auto-detected.
+    chains: optional iterable of chain IDs to restrict the structure to.
     Returns a plain dict, JSON-serialisable.
     """
     overrides = overrides or {}
@@ -236,8 +259,7 @@ def analyze_pdb(pdb_path, stem, pH=None, cationic_threshold=None, overrides=None
     if cationic_threshold is not None:
         cfg["cationic_threshold"] = cationic_threshold
 
-    structure, coords, elements = load_structure_from_path(
-        pdb_path, chains=chains, strip_hetero=strip_hetero)
+    structure, coords, elements = load_structure_from_path(pdb_path, chains=chains)
     dims, centered, eigvals = principal_dimensions(coords)
     L, W, T = dims
     dmax_A = maximum_dimension(coords)
@@ -249,7 +271,7 @@ def analyze_pdb(pdb_path, stem, pH=None, cationic_threshold=None, overrides=None
         q = float(overrides["net_charge"])
         q_src = "provided"
     else:
-        seq, unknown_residues = sequence_from_structure(structure, chains=chains)
+        seq, unknown_residues = sequence_from_structure(structure)
         q = net_charge(seq, cfg["pH"])
         q_src = "estimated (Henderson-Hasselbalch)"
 
@@ -263,7 +285,7 @@ def analyze_pdb(pdb_path, stem, pH=None, cationic_threshold=None, overrides=None
     vol_nm3 = vol_A3 / 1000.0 if vol_A3 == vol_A3 else float("nan")
     vol_ratio = vol_nm3 / CAVITY_VOLUME_NM3 if vol_nm3 == vol_nm3 else float("nan")
 
-    regime_num, regime_label, notes = classify_regime(q, dmax_nm, vol_ratio, cfg)
+    regime_num, regime_label, notes = classify_regime(q, dmax_nm, vol_ratio, cfg, multidomain=multidomain)
 
     if unknown_residues:
         notes.append(
@@ -284,6 +306,7 @@ def analyze_pdb(pdb_path, stem, pH=None, cationic_threshold=None, overrides=None
         ph=cfg["pH"],
         cationic_threshold=cfg["cationic_threshold"],
         kappa2=round(kappa2, 3),
+        multidomain=multidomain,
         regime_number=regime_num,
         regime_label=regime_label,
         notes=notes,
