@@ -1,0 +1,30 @@
+{
+  "title": "enCAGE: Cargo Assessment for Guided Encapsulation",
+  "description": "<p>enCAGE predicts the likely ferritin-nanocage encapsulation outcome for a protein cargo from its PDB structure alone. It computes three physicochemical descriptors &mdash; steric compatibility (maximum dimension and cavity volume ratio), electrostatic complementarity (net charge at pH 7.4) and structural organisation &mdash; and applies a hierarchical decision rule calibrated on an experimental cargo panel (equine apoferritin, pH cycling).</p><p>Outcomes are Regime I (efficient luminal encapsulation), Regime II (accommodation, structural-organisation dependent), Regime III (charge-driven off-pathway assembly), and NE (predicted non-encapsulation for oversized single-domain/rigid cargo, an untested prediction of the framework rather than a characterised regime).</p><p>enCAGE is a heuristic design aid for triaging candidate cargos before experimental work, not a validated classifier. Thresholds are exposed as adjustable parameters.</p>",
+  "upload_type": "software",
+  "access_right": "open",
+  "license": "mit",
+  "creators": [
+    {
+      "name": "Li, Haocheng",
+      "affiliation": "School of Pharmacy, Queen's University Belfast, Belfast BT9 7BL, United Kingdom"
+    },
+    {
+      "name": "Carmali, Sheiliza",
+      "affiliation": "School of Pharmacy, Queen's University Belfast, Belfast BT9 7BL, United Kingdom",
+      "orcid": "0000-0003-3436-4745"
+    }
+  ],
+  "keywords": [
+    "ferritin",
+    "apoferritin",
+    "protein encapsulation",
+    "nanocage",
+    "protein delivery",
+    "structural bioinformatics",
+    "cargo selection",
+    "electrostatic complementarity",
+    "steric compatibility"
+  ],
+  "language": "eng"
+}
