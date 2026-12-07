@@ -40,7 +40,7 @@ always checkable without diffing files:
 
 ```bash
 curl https://api.encage.app/api/health
-# {"encage_core_version": "0.2.0", "status": "ok"}
+# {"encage_core_version": "0.2.1", "status": "ok"}
 ```
 
 To ship a change to the science:

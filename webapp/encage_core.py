@@ -35,7 +35,7 @@ from Bio.PDB import PDBParser
 # 1.0.0 is reserved for the release cited in the manuscript. Pre-publication
 # releases stay on 0.x, where the 0 major signals that thresholds and outputs
 # may still change.
-__version__ = "0.2.0"
+__version__ = "0.2.1"
 
 parser = PDBParser(QUIET=True)
 
@@ -181,6 +181,69 @@ def sequence_from_structure(structure, chains=None):
         # aa == "": part of the chain (e.g. a GFP chromophore) but contributes
         # no standard ionisable groups, so it is counted as protein and skipped.
     return "".join(seq), sorted(set(unknown))
+
+
+def chain_sequences(structure):
+    """{chain id: single-letter sequence}, protein residues only.
+
+    Chains with no standard residues (a lone ion or ligand parked in its own
+    chain) are left out, so they cannot be mistaken for a second copy.
+    """
+    out = {}
+    for chain in structure.get_chains():
+        seq = []
+        for res in chain:
+            if not is_protein_residue(res):
+                continue
+            aa = THREE2ONE.get(res.resname.strip())
+            if aa:
+                seq.append(aa)
+        if seq:
+            out[chain.id] = "".join(seq)
+    return out
+
+
+def unselected_chain_note(structure, chains):
+    """Warn when a whole multi-chain file was analysed without chain selection.
+
+    Deposited asymmetric units often hold more than one copy of the cargo.
+    Measuring across all of them inflates both Dmax and the net charge, and
+    the result still reads as plausible -- deposited 1AO6 gives 11.8 nm against
+    the 9.3 nm of a single albumin, with nothing in the output to say why -- so
+    staying silent is the harmful case. Returns None when there is nothing to
+    warn about.
+    """
+    if chains:
+        return None
+    seqs = chain_sequences(structure)
+    if len(seqs) < 2:
+        return None
+
+    ids = sorted(seqs)
+    groups = {}
+    for cid in ids:
+        groups.setdefault(seqs[cid], []).append(cid)
+    repeated = sorted((g for g in groups.values() if len(g) > 1), key=lambda g: g[0])
+
+    msg = (
+        "No chains were specified, so all %d chains in this file were analysed "
+        "together (%s)." % (len(ids), ", ".join(ids))
+    )
+    if repeated:
+        msg += (
+            " Chains %s have identical sequences, so the file appears to hold "
+            "more than one copy of the same protein: Dmax and net charge are "
+            "measured across every copy and will be too large. Name the chains "
+            "of one functional protein to correct this."
+            % "; ".join("/".join(g) for g in repeated)
+        )
+    else:
+        msg += (
+            " If these are separate copies rather than one functional protein, "
+            "name the chains of a single copy -- Dmax and net charge are "
+            "measured across everything present."
+        )
+    return msg
 
 
 def net_charge(seq, pH, n_termini=1):
@@ -341,6 +404,12 @@ def analyze_pdb(pdb_path, stem, pH=None, cationic_threshold=None, overrides=None
     vol_ratio = vol_nm3 / CAVITY_VOLUME_NM3 if vol_nm3 == vol_nm3 else float("nan")
 
     regime_num, regime_label, notes = classify_regime(q, dmax_nm, vol_ratio, cfg, multidomain=multidomain)
+
+    # Put this first: if the wrong thing was measured, it matters more than
+    # anything the regime call has to say about it.
+    chain_note = unselected_chain_note(structure, chains)
+    if chain_note:
+        notes.insert(0, chain_note)
 
     if unknown_residues:
         notes.append(

@@ -165,10 +165,19 @@
 
     // Margin pill: reuses the backend's own tentative/cautionary/unresolved
     // language in its notes, rather than inventing a numeric confidence score.
-    const isNearThreshold = /tentative|cautionary|close to|unresolved|specify multidomain/i.test(notes.join(" "));
+    const joinedNotes = notes.join(" ");
+    const isNearThreshold = /tentative|cautionary|close to|unresolved|specify multidomain/i.test(joinedNotes);
+    // A whole-file run on a multi-copy structure is a separate problem from
+    // being near a threshold: the descriptors may describe the crystal packing
+    // rather than the cargo, so the call must not read as "clear-cut".
+    const chainsUnspecified = /no chains were specified/i.test(joinedNotes);
     const marginPill = document.getElementById("reportMarginPill");
-    marginPill.textContent = isNearThreshold ? "Near a threshold — see notes below" : "Clear-cut call";
-    marginPill.className = `report-margin-pill ${isNearThreshold ? "caution" : "good"}`;
+    if (chainsUnspecified) {
+      marginPill.textContent = "Check the chains — see notes below";
+    } else {
+      marginPill.textContent = isNearThreshold ? "Near a threshold — see notes below" : "Clear-cut call";
+    }
+    marginPill.className = `report-margin-pill ${isNearThreshold || chainsUnspecified ? "caution" : "good"}`;
 
     // Checklist: three real comparisons against the actual thresholds used.
     const fitsCavity = data.dmax_nm !== null && data.dmax_nm <= 8.0;

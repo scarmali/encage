@@ -209,7 +209,7 @@ otherwise — so a version match is a real guarantee that two runs are comparabl
 
 ```python
 import encage_core
-encage_core.__version__   # '0.2.0'
+encage_core.__version__   # '0.2.1'
 ```
 
 Versions below `1.0.0` are pre-publication: the descriptor thresholds and output
@@ -249,6 +249,14 @@ from RCSB it makes a large difference:
 | 1AO6 (HSA) | `["A"]` | 9.27 nm | 9.3 nm |
 | 4CHA (CT) | all (two copies) | 7.29 nm | — |
 | 4CHA (CT) | `["A","B","C"]` | 5.26 nm | 5.3 nm |
+
+Since 0.2.1 this does not fail silently. When `chains` is omitted and the file
+holds more than one chain, the first entry in `notes` says so, and when two
+chains have identical sequences it says the file appears to hold more than one
+copy and that Dmax and net charge will be too large. The warning is advisory —
+it never changes the numbers or the regime call, and a genuinely multi-chain
+protein such as 4CHA gets the milder wording, since chains `A`, `B` and `C`
+there are one molecule rather than three copies.
 
 The `.pdb` files in this repository are already trimmed to one functional protein,
 so they need no selection.

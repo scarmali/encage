@@ -318,6 +318,76 @@ class TestLockstep(unittest.TestCase):
                 )
 
 
+class TestUnselectedChainWarning(unittest.TestCase):
+    """A whole-file run on a multi-copy structure must say so.
+
+    This is the failure mode that is dangerous precisely because it looks fine:
+    deposited 1AO6 comes out at 11.8 nm against the published 9.3 nm, lands in
+    "oversized" territory, and reads as a perfectly coherent result. Silence is
+    what makes it harmful, so the warning is tested like any other output.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.dimer = os.path.join(cls.tmp.name, "dimer.pdb")
+        duplicate_chain(pdb("7LYZ.pdb"), cls.dimer)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_identical_copies_are_called_out(self):
+        note = core.unselected_chain_note(
+            core.load_structure_from_path(self.dimer)[0], None
+        )
+        self.assertIsNotNone(note, "a two-copy file produced no warning")
+        self.assertIn("identical sequences", note)
+        self.assertIn("A/B", note)
+
+    def test_warning_reaches_the_result_notes_first(self):
+        r = core.analyze_pdb(self.dimer, stem="dimer")
+        self.assertTrue(r["notes"], "no notes at all")
+        self.assertIn("no chains were specified", r["notes"][0].lower())
+
+    def test_silent_when_chains_are_given(self):
+        r = core.analyze_pdb(self.dimer, stem="dimer", chains=["A"])
+        joined = " ".join(r["notes"]).lower()
+        self.assertNotIn("no chains were specified", joined)
+
+    def test_silent_on_a_single_chain_file(self):
+        for name in ("7LYZ.pdb", "1AO6.pdb"):
+            with self.subTest(name=name):
+                r = core.analyze_pdb(pdb(name), stem=name[:4])
+                joined = " ".join(r["notes"]).lower()
+                self.assertNotIn("no chains were specified", joined)
+
+    def test_one_protein_split_across_chains_is_not_called_a_copy(self):
+        """4CHA is three different chains of one protein, not three copies."""
+        note = core.unselected_chain_note(
+            core.load_structure_from_path(pdb("4CHA.pdb"))[0], None
+        )
+        self.assertIsNotNone(note)
+        self.assertIn("A, B, C", note)
+        self.assertNotIn("identical sequences", note)
+
+    def test_ions_and_waters_do_not_count_as_chains(self):
+        """2FHA carries ions; they must not be mistaken for a second copy."""
+        structure = core.load_structure_from_path(pdb("2FHA.pdb"))[0]
+        seqs = core.chain_sequences(structure)
+        self.assertTrue(all(s for s in seqs.values()), "an empty chain sequence slipped through")
+        for bad in ("HOH", "CA"):
+            self.assertNotIn(bad, seqs)
+
+    def test_cli_and_core_agree_on_the_warning(self):
+        for path, expect in ((self.dimer, True), (pdb("7LYZ.pdb"), False)):
+            with self.subTest(path=os.path.basename(path)):
+                c = core.unselected_chain_note(core.load_structure_from_path(path)[0], None)
+                k = cli.unselected_chain_note(cli.load_structure(path)[0], None)
+                self.assertEqual(c is None, k is None)
+                self.assertEqual(bool(c), expect)
+
+
 class TestVendoredCopies(unittest.TestCase):
     """webapp/ must not drift from the canonical modules at the root.
 

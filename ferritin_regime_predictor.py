@@ -229,6 +229,58 @@ def sequence_from_structure(structure, chains=None):
         # no standard ionisable groups, so it is counted as protein and skipped.
     return "".join(seq), sorted(set(unknown))
 
+def chain_sequences(structure):
+    """{chain id: single-letter sequence}, protein residues only.
+
+    Kept in lockstep with encage_core.chain_sequences.
+    """
+    out = {}
+    for chain in structure.get_chains():
+        seq = []
+        for res in chain:
+            if not is_protein_residue(res):
+                continue
+            aa = THREE2ONE.get(res.resname.strip())
+            if aa:
+                seq.append(aa)
+        if seq:
+            out[chain.id] = "".join(seq)
+    return out
+
+
+def unselected_chain_note(structure, chains):
+    """Warn when a whole multi-chain file was analysed without --chains.
+
+    Kept in lockstep with encage_core.unselected_chain_note: deposited
+    asymmetric units often hold several copies of the cargo, and measuring
+    across all of them inflates Dmax and net charge while still looking
+    plausible. Returns None when there is nothing to warn about.
+    """
+    if chains:
+        return None
+    seqs = chain_sequences(structure)
+    if len(seqs) < 2:
+        return None
+
+    ids = sorted(seqs)
+    groups = {}
+    for cid in ids:
+        groups.setdefault(seqs[cid], []).append(cid)
+    repeated = sorted((g for g in groups.values() if len(g) > 1), key=lambda g: g[0])
+
+    msg = ("no --chains given, so all %d chains were analysed together (%s)"
+           % (len(ids), ", ".join(ids)))
+    if repeated:
+        msg += ("; chains %s have identical sequences, so this file appears to hold "
+                "more than one copy of the same protein - Dmax and net charge are "
+                "measured across every copy and will be too large"
+                % "; ".join("/".join(g) for g in repeated))
+    else:
+        msg += ("; if these are separate copies rather than one functional protein, "
+                "name the chains of a single copy")
+    return msg
+
+
 def net_charge(seq, pH, n_termini=1):
     if not seq:
         return float("nan")
@@ -465,6 +517,11 @@ def main():
         md_src = "provided" if md is not None else "not specified"
 
         regime, notes = classify_regime(q, dmax_nm, vol_ratio, cfg, multidomain=md)
+
+        # First: if the wrong thing was measured, that outranks the regime call.
+        chain_note = unselected_chain_note(structure, chains)
+        if chain_note:
+            notes.insert(0, chain_note)
 
         print(f"- {stem}" + (f"  [chains {','.join(chains)}]" if chains else ""))
         print(f"    Dmax = {dmax_nm:.2f} nm | vol ratio = {vol_ratio:.3f} ({v_src}) | "
