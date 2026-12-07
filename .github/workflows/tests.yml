@@ -13,11 +13,21 @@ jobs:
   # so nothing here touches the network.
   tests:
     name: tests (python ${{ matrix.python-version }})
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.9", "3.10", "3.11", "3.12"]
+        # The image is pinned per version rather than left on ubuntu-latest.
+        # ubuntu-latest now resolves to 26.04, for which actions/python-versions
+        # publishes no 3.9 build, so a 3.9 leg on ubuntu-latest fails at
+        # setup-python before any test runs. 3.9 is worth keeping -- it is the
+        # version on the maintainer's machine -- so it gets the newest image
+        # that still ships it.
+        include:
+          - { python-version: "3.9", os: ubuntu-24.04 }
+          - { python-version: "3.10", os: ubuntu-latest }
+          - { python-version: "3.11", os: ubuntu-latest }
+          - { python-version: "3.12", os: ubuntu-latest }
     steps:
       - uses: actions/checkout@v4
 
