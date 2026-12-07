@@ -216,3 +216,14 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# --- enCAGE project-specific ---
+
+# Written by ferritin_regime_predictor.py (and by the CI smoke-test run)
+Ferritin_regime_predictions.csv
+
+# macOS
+.DS_Store
+
+# Claude Code local permissions (launch.json is shared deliberately)
+.claude/settings.local.json

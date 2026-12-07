@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="description" content="Predict how a protein cargo will assemble inside a ferritin nanocage — upload a PDB structure or enter a PDB ID to get an instant regime prediction." />
+<meta name="theme-color" content="#1e5faa" />
+<title>enCAGE — Predict protein compatibility with apoferritin nanocages.</title>
+<link rel="icon" type="image/png" href="{{ url_for('static', filename='favicon.png') }}" />
+<link rel="apple-touch-icon" href="{{ url_for('static', filename='apple-touch-icon.png') }}" />
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="toolbar-inner">
+    <div class="toolbar-brand">
+      <img class="logo-mark" src="{{ url_for('static', filename='logo.png') }}" alt="enCAGE logo" width="44" height="44" />
+      <div class="toolbar-brand-text">
+        <span class="name"><span class="name-en">en</span><span class="name-cage">CAGE</span></span>
+        <span class="tag">Cargo Assessment for Guided Encapsulation</span>
+      </div>
+    </div>
+    <nav class="toolbar-nav">
+      <a class="toolbar-link" href="{{ url_for('about') }}">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5" stroke-linecap="round"/><circle cx="12" cy="7.8" r="0.9" fill="currentColor" stroke="none"/></svg>
+        <span class="label">About</span>
+      </a>
+      <a class="toolbar-link" href="https://github.com/scarmali/encage" target="_blank" rel="noopener">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.58 2 12.19c0 4.5 2.87 8.31 6.84 9.66.5.1.68-.22.68-.49 0-.24-.01-.87-.01-1.71-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.63.07-.63 1 .07 1.53 1.05 1.53 1.05.89 1.57 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.37-2.22-.26-4.56-1.14-4.56-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.31.1-2.73 0 0 .84-.28 2.75 1.05a9.3 9.3 0 0 1 5 0c1.9-1.33 2.75-1.05 2.75-1.05.55 1.42.2 2.47.1 2.73.64.72 1.03 1.63 1.03 2.75 0 3.93-2.34 4.79-4.57 5.05.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.81 0 .27.18.6.69.49A10.02 10.02 0 0 0 22 12.19C22 6.58 17.52 2 12 2Z"/></svg>
+        <span class="label">GitHub</span>
+      </a>
+      <a class="toolbar-link" href="https://carmali-lab.com/" target="_blank" rel="noopener">
+        <img src="https://carmali-lab.com/images/logo.png" alt="Carmali Lab logo" />
+        <span class="label">Carmali Lab</span>
+      </a>
+    </nav>
+  </div>
+</div>
+
+<section class="hero">
+  <div class="hero-inner">
+    <h1 class="hero-title">Predict <span class="grad-word">ferritin</span> encapsulation<br>from protein structure</h1>
+    <p class="hero-sub">
+      Give enCAGE a PDB structure and it predicts which cargo–apoferritin assembly
+      regime your protein is likely to follow, and why.
+    </p>
+    <p class="hero-pill">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 2v6L4 19a2 2 0 0 0 1.8 3h12.4A2 2 0 0 0 20 19l-5-11V2"/><path d="M9 2h6"/><circle cx="12" cy="16" r="1.2" fill="currentColor" stroke="none"/><circle cx="9.3" cy="18.4" r="0.9" fill="currentColor" stroke="none"/></svg>
+      <span>Built on <strong>experimental evidence</strong></span>
+    </p>
+  </div>
+</section>
+
+<main class="wrap">
+
+  <section class="card tool-card" id="inputCard">
+    <div class="tool-card-header">
+      <span class="tool-card-header-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0-12 4.5 4.5M12 3 7.5 7.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 16.5V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <h2>Analyse a protein cargo</h2>
+    </div>
+
+    <div class="tool-columns">
+      <label class="tool-col dropzone" id="dropzone" for="fileInput">
+        <input type="file" id="fileInput" accept=".pdb,.ent" hidden />
+        <div class="dropzone-content">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M12 3v12m0-12 4.5 4.5M12 3 7.5 7.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M4 16.5V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <p><strong>Drop a PDB file here</strong><br/>or click to browse</p>
+          <p class="file-name" id="fileName"></p>
+          <p class="tool-col-hint">Supports .pdb files</p>
+        </div>
+      </label>
+
+      <div class="tool-sep" aria-hidden="true">or</div>
+
+      <div class="tool-col">
+        <p class="tool-col-label"><span class="mini-icon green">ID</span> Enter PDB ID</p>
+        <input class="text-input" id="pdbIdInput" type="text" maxlength="4" placeholder="e.g. 1AO6" autocapitalize="characters" autocomplete="off" />
+        <p class="tool-col-hint">4-character PDB ID</p>
+      </div>
+
+      <div class="tool-sep" aria-hidden="true">or</div>
+
+      <div class="tool-col">
+        <p class="tool-col-label">
+          <span class="mini-icon orange"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2.5c2.5 2 2.5 4.5 0 6.5s-2.5 4.5 0 6.5 2.5 4.5 0 6"/><circle cx="12" cy="2.5" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="21.5" r="1" fill="currentColor" stroke="none"/></svg></span>
+          Try an example protein
+        </p>
+        <select class="text-input" id="exampleSelect">
+          <option value="">Choose an example</option>
+          <option value="4CHA" data-chains="A,B,C">α-Chymotrypsin</option>
+          <option value="1AO6" data-multidomain="true" data-chains="A">Human serum albumin</option>
+          <option value="1LYZ">Lysozyme</option>
+        </select>
+        <p class="tool-col-hint">Explore known outcomes</p>
+      </div>
+    </div>
+
+    <div class="tool-architecture">
+      <label class="field-label" for="multidomainInput">
+        Cargo architecture
+        <span class="field-optional">optional — only used if your cargo is bigger than the cavity</span>
+      </label>
+      <select class="text-input" id="multidomainInput">
+        <option value="">Not specified</option>
+        <option value="true">Multidomain or conformationally flexible</option>
+        <option value="false">Compact globular — single-domain, rigid</option>
+      </select>
+      <p class="hint">
+        This is the framework's third descriptor, <strong>structural organisation</strong>, and it
+        cannot be read off a single static structure — so you supply it. For cargo larger than the
+        ~8 nm cavity it decides between Regime II (accommodation through adaptive packing) and
+        predicted non-encapsulation. Left unspecified, oversized cargo is reported as unresolved
+        rather than guessed.
+      </p>
+    </div>
+
+    <details class="advanced advanced--conditions">
+      <summary>Advanced: thresholds and measured values</summary>
+      <div class="field-grid">
+        <div>
+          <label class="field-label" for="phInput">pH</label>
+          <input class="text-input" id="phInput" type="number" step="0.1" placeholder="7.4" />
+        </div>
+        <div>
+          <label class="field-label" for="cationicInput">Cationic threshold</label>
+          <input class="text-input" id="cationicInput" type="number" step="0.1" placeholder="5.0" />
+        </div>
+      </div>
+      <p class="hint">
+        Leave blank to use defaults (pH 7.4; net charge ≥ 5.0 flags off-pathway assembly).
+      </p>
+
+      <div>
+        <label class="field-label" for="chainsInput">Chains</label>
+        <input class="text-input" id="chainsInput" type="text" placeholder="e.g. A, or A,B,C" autocomplete="off" />
+      </div>
+      <p class="hint">
+        A PDB entry often contains several copies of the same molecule. Leave blank to analyse
+        every chain in the file; name the chains that make up <strong>one functional protein</strong>
+        to match the published descriptors. For example 1AO6 holds two copies of serum albumin, so
+        chain <code>A</code> alone gives Dmax 9.3 nm rather than 11.8 nm for the pair.
+      </p>
+
+      <div class="advanced-grid">
+        <div>
+          <label class="field-label" for="chargeOverride">Net charge</label>
+          <input class="text-input" id="chargeOverride" type="number" step="0.1" placeholder="From Prot pi" />
+        </div>
+        <div>
+          <label class="field-label" for="volumeOverride">SES volume (Å³)</label>
+          <input class="text-input" id="volumeOverride" type="number" step="1" placeholder="From ChimeraX" />
+        </div>
+      </div>
+      <p class="hint">
+        Volume is estimated with a fast grid-based approximation by default. For
+        increased accuracy, please supply a ChimeraX solvent-excluded volume
+        and/or a Prot pi net charge above.
+      </p>
+    </details>
+
+    <p class="error-msg hidden" id="errorMsg"></p>
+
+  <div class="run-block">
+    <button class="btn-primary btn-run" id="analyzeBtn">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7Z"/></svg>
+      Run enCAGE Analysis
+    </button>
+    <p class="run-reassurance">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 5 7v10l7 4 7-4V7Z"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg>
+      Structures are processed transiently — never stored
+    </p>
+    <div class="loading hidden" id="loading">
+      <div class="spinner"></div>
+      <p>Analysing structure…</p>
+    </div>
+  </div>
+
+    <p class="help-hint">New to this? See <a href="{{ url_for('about') }}#results">what the regimes mean</a>.</p>
+  </section>
+
+  <section class="result-section hidden" id="resultCard">
+    <div class="result-content" id="resultContent">
+      <div class="report-card">
+
+        <div class="report-header">
+          <div>
+            <p class="report-title">enCAGE analysis result</p>
+            <p class="report-id" id="reportId"></p>
+            <a class="report-help-link" href="{{ url_for('about') }}#results" target="_blank" rel="noopener">What does this mean?</a>
+          </div>
+          <button class="btn-report-download" id="downloadBtnTop">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v13m0 0-4.5-4.5M12 16l4.5-4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 19.5h16" stroke-linecap="round"/></svg>
+            Download CSV
+          </button>
+        </div>
+
+        <div class="report-summary">
+          <div class="report-summary-left">
+            <p class="section-label" id="regimeSectionLabel">Predicted regime</p>
+            <div class="regime-badge" id="regimeBadge">
+              <span class="regime-roman" id="regimeRoman">I</span>
+              <span class="regime-text" id="regimeText">Efficient luminal encapsulation</span>
+            </div>
+            <p class="report-margin-pill" id="reportMarginPill"></p>
+            <p class="regime-blurb" id="regimeBlurb"></p>
+            <div class="unresolved-fix hidden" id="unresolvedFix">
+              <p>Is this cargo multidomain or conformationally flexible?</p>
+              <div class="unresolved-fix-actions">
+                <button type="button" class="btn-secondary" data-multidomain="true">Yes — re-run</button>
+                <button type="button" class="btn-secondary" data-multidomain="false">No, it's rigid — re-run</button>
+              </div>
+            </div>
+            <h3 id="resultProtein">—</h3>
+            <ul class="report-checklist" id="reportChecklist"></ul>
+          </div>
+          <div class="report-summary-right">
+            <p class="report-box-label">Expected loading behaviour</p>
+            <ul class="report-box-list" id="reportLoadingList"></ul>
+          </div>
+        </div>
+
+        <div class="report-section">
+          <p class="section-label">Why this prediction? The three descriptors, in the order they are checked</p>
+          <div class="why-grid">
+            <div class="why-card">
+              <p class="why-card-title"><span class="why-card-step">1</span> Electrostatic complementarity</p>
+              <div class="gauge-bar gauge-bar--charge">
+                <div class="gauge-marker" id="gaugeChargeMarker"></div>
+              </div>
+              <p class="why-stat"><span>Net charge (pH <span id="statPh">7.4</span>)</span><strong id="statCharge">—</strong></p>
+              <p class="why-stat"><span>Cationic threshold</span><strong id="statThreshold">—</strong></p>
+              <div class="why-note" id="chargeNote"></div>
+            </div>
+            <div class="why-card">
+              <p class="why-card-title"><span class="why-card-step">2</span> Steric compatibility</p>
+              <div class="gauge-bar">
+                <div class="gauge-fill" id="gaugeCavityFill"></div>
+                <div class="gauge-marker" id="gaugeCavityMarker"></div>
+              </div>
+              <p class="why-stat"><span>Dmax</span><strong id="statDmax">—</strong></p>
+              <p class="why-stat"><span>Cavity occupancy</span><strong id="statVolRatio">—</strong></p>
+              <div class="why-note" id="cavityNote"></div>
+            </div>
+            <div class="why-card">
+              <p class="why-card-title"><span class="why-card-step">3</span> Structural organisation</p>
+              <p class="why-stat"><span>Architecture</span><strong id="statArchitecture">—</strong></p>
+              <p class="why-stat"><span>Shape anisotropy (κ²)</span><strong id="statKappa">—</strong></p>
+              <div class="why-note" id="architectureNote"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="report-section">
+          <p class="section-label">Experimental recommendations</p>
+          <div class="recs-grid">
+            <div class="rec-card">
+              <p class="rec-title">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 2v6L4 19a2 2 0 0 0 1.8 3h12.4A2 2 0 0 0 20 19l-5-11V2"/><path d="M9 2h6"/></svg>
+                Expected outcome
+              </p>
+              <p id="recOutcome"></p>
+            </div>
+            <div class="rec-card">
+              <p class="rec-title">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Recommended assays
+              </p>
+              <ul id="recAssays"></ul>
+            </div>
+            <div class="rec-card rec-card--warn">
+              <p class="rec-title">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2 2 20h20Z" stroke-linejoin="round"/><path d="M12 9v4.5" stroke-linecap="round"/><circle cx="12" cy="16.5" r="1" fill="currentColor" stroke="none"/></svg>
+                Potential concerns
+              </p>
+              <p id="recConcerns"></p>
+            </div>
+            <div class="rec-card rec-card--info">
+              <p class="rec-title">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5" stroke-linecap="round"/><circle cx="12" cy="7.8" r="0.9" fill="currentColor" stroke="none"/></svg>
+                Notes
+              </p>
+              <p id="recNotes"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="report-section">
+          <p class="section-label">Scientific summary</p>
+          <p class="scientific-text" id="scientificSummary"></p>
+          <div class="scientific-grid">
+            <div class="scientific-box">
+              <p class="scientific-box-title">Protein information</p>
+              <dl>
+                <div><dt>PDB / label</dt><dd id="infoProtein">—</dd></div>
+                <div><dt>Molecular weight</dt><dd id="infoMW">—</dd></div>
+              </dl>
+            </div>
+            <div class="scientific-box">
+              <p class="scientific-box-title">Cavity reference</p>
+              <dl>
+                <div><dt>Ferritin cavity diameter</dt><dd>~8.0 nm</dd></div>
+                <div><dt>Ferritin cavity volume</dt><dd>268 nm³</dd></div>
+                <div><dt>pH (analysis)</dt><dd id="infoPh">—</dd></div>
+              </dl>
+            </div>
+          </div>
+        </div>
+
+        <details class="advanced-descriptors">
+          <summary>Advanced descriptors</summary>
+          <div class="descriptor-table-wrap">
+            <table class="descriptor-table" id="descriptorTable">
+              <thead>
+                <tr><th>Descriptor</th><th>Value</th><th>Cavity reference</th></tr>
+              </thead>
+              <tbody id="descriptorGrid"></tbody>
+            </table>
+          </div>
+        </details>
+
+        <div class="result-actions">
+          <button class="btn-secondary" id="downloadBtn">Download CSV</button>
+          <button class="btn-secondary" id="resetBtn">Analyze another protein</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="how-it-works">
+    <h2>The three descriptors</h2>
+    <p class="how-it-works-sub">
+      enCAGE evaluates them in this order — the first one that settles the call decides the outcome.
+    </p>
+    <div class="steps-row">
+      <div class="step-card step-green">
+        <span class="icon"><img src="{{ url_for('static', filename='icon-charge-informed.png') }}" alt="" width="40" height="40" /></span>
+        <p class="step-title">1. Electrostatic complementarity</p>
+        <p class="step-desc">
+          Net charge at pH 7.4, checked first because it can override everything else. A strongly
+          cationic surface is drawn to the negatively charged apoferritin subunits during
+          reassembly and forms coacervates instead of a loaded cage.
+        </p>
+      </div>
+      <span class="step-arrow" aria-hidden="true">›</span>
+      <div class="step-card step-blue">
+        <span class="icon"><img src="{{ url_for('static', filename='icon-structure-aware.png') }}" alt="" width="40" height="40" /></span>
+        <p class="step-title">2. Steric compatibility</p>
+        <p class="step-desc">
+          Maximum dimension (Dmax) and cavity occupancy against the apoferritin lumen — a sphere
+          roughly 8 nm across, 268 nm³ in volume. Charge-compatible cargo that fits is expected to
+          load cleanly.
+        </p>
+      </div>
+      <span class="step-arrow" aria-hidden="true">›</span>
+      <div class="step-card step-orange">
+        <span class="icon"><img src="{{ url_for('static', filename='icon-descriptor-guided.png') }}" alt="" width="40" height="40" /></span>
+        <p class="step-title">3. Structural organisation</p>
+        <p class="step-desc">
+          Compact globular, or multidomain and conformationally flexible? Consulted only for
+          oversized cargo, where adaptive packing during reassembly can still allow
+          accommodation — as it does for human serum albumin.
+        </p>
+      </div>
+    </div>
+    <a class="methodology-link" href="{{ url_for('about') }}">Read the full methodology</a>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <img class="logo-mark" src="{{ url_for('static', filename='logo.png') }}" alt="enCAGE logo" width="45" height="45" />
+      <div>
+        <p class="name"><span class="name-en">en</span><span class="name-cage">CAGE</span></p>
+        <p class="desc">Descriptor-guided framework for predicting protein encapsulation in apoferritin nanocages.</p>
+      </div>
+    </div>
+    <div class="footer-links">
+      <a href="https://carmali-lab.com/" target="_blank" rel="noopener">
+        <img src="https://carmali-lab.com/images/logo.png" alt="Carmali Lab logo" /> Carmali Lab
+      </a>
+      <a href="https://github.com/scarmali/encage" target="_blank" rel="noopener">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.58 2 12.19c0 4.5 2.87 8.31 6.84 9.66.5.1.68-.22.68-.49 0-.24-.01-.87-.01-1.71-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.63.07-.63 1 .07 1.53 1.05 1.53 1.05.89 1.57 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.37-2.22-.26-4.56-1.14-4.56-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.31.1-2.73 0 0 .84-.28 2.75 1.05a9.3 9.3 0 0 1 5 0c1.9-1.33 2.75-1.05 2.75-1.05.55 1.42.2 2.47.1 2.73.64.72 1.03 1.63 1.03 2.75 0 3.93-2.34 4.79-4.57 5.05.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.81 0 .27.18.6.69.49A10.02 10.02 0 0 0 22 12.19C22 6.58 17.52 2 12 2Z"/></svg>
+        Source code
+      </a>
+      <a href="mailto:s.carmali@qub.ac.uk">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+        Contact
+      </a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p class="footer-cite">
+      Li, H. &amp; Carmali, S. A descriptor-guided framework for protein encapsulation in
+      apoferritin nanocages. <em>Mol. Syst. Des. Eng.</em> 2026.
+      <a href="https://doi.org/10.1039/d6me00126b" target="_blank" rel="noopener">doi:10.1039/d6me00126b</a>
+    </p>
+    <p>© 2026 Carmali Lab, School of Pharmacy, Queen's University Belfast.</p>
+  </div>
+</footer>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

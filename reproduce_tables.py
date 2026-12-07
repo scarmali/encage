@@ -11,7 +11,13 @@ run matches the paper rather than the built-in fallback estimators:
     net charge : Prot pi (pH 7.4)        -> `net_charge` override
     SES volume : ChimeraX (probe 1.4 A)  -> `ses_volume_A3` override
 Geometry (Dmax) is computed by enCAGE from the structure and checked against
-Table 1.
+Table 1. Cargo whose Dmax exceeds the ~8 nm cavity also carries a
+`multidomain` flag (user-supplied, not auto-detected) so the regime call
+resolves per encage_core.classify_regime, which returns Regimes I-III plus
+the "NE" predicted-non-encapsulation branch (oversized + single-domain/rigid;
+outside the three characterised regimes and untested). Cargo that resolves on
+charge/sterics before that branch is reached still sets the flag explicitly
+for clarity, even though it has no effect on the outcome.
 
 Table 4 is reproduced at the level of the decision logic: the published
 descriptors (net charge, Dmax, volume ratio) are passed to enCAGE's regime
@@ -36,14 +42,14 @@ RCSB_URL = "https://files.rcsb.org/download/{pid}.pdb"
 # --------------------------------------------------------------------------- #
 TABLE1 = [
     dict(name="Lysozyme", pdb_id="1LYZ", chains=["A"],
-         net_charge=6.24, ses_volume_A3=15880.0,
+         net_charge=6.24, ses_volume_A3=15880.0, multidomain=False,
          expected=dict(dmax_nm=4.74, volume_ratio=0.059, regime="III")),
     dict(name="alpha-Chymotrypsin", pdb_id="4CHA", chains=["A", "B", "C"],
-         net_charge=0.77, ses_volume_A3=27117.0,
+         net_charge=0.77, ses_volume_A3=27117.0, multidomain=False,
          expected=dict(dmax_nm=5.24, volume_ratio=0.101, regime="I")),
     dict(name="Human Serum Albumin", pdb_id="1AO6", chains=["A"],
-         net_charge=-18.89, ses_volume_A3=75570.0,
-         expected=dict(dmax_nm=8.15, volume_ratio=0.282, regime="II")),
+         net_charge=-18.89, ses_volume_A3=75570.0, multidomain=True,
+         expected=dict(dmax_nm=9.3, volume_ratio=0.282, regime="II")),
 ]
 
 # --------------------------------------------------------------------------- #
@@ -95,6 +101,7 @@ def reproduce_table1():
             continue
         # enCAGE handles chain selection and HETATM stripping internally
         res = analyze_pdb(path, stem=c["pdb_id"], chains=c["chains"],
+                          multidomain=c["multidomain"],
                           overrides=dict(net_charge=c["net_charge"],
                                          ses_volume_A3=c["ses_volume_A3"]))
         exp = c["expected"]

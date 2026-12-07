@@ -1,3 +1,12 @@
+# Dependencies for the command-line script (ferritin_regime_predictor.py),
+# protein_dimensions.py, and the test suite in tests/.
+#
+# The library itself (encage_core.py) needs only the first three. pandas is used
+# only by the command-line script, to read --overrides and write the output CSV.
+#
+# The web app pins its own, narrower set in webapp/requirements.txt.
+
 numpy>=1.24
 scipy>=1.10
 biopython>=1.81
+pandas>=1.5

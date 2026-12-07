@@ -28,14 +28,39 @@ structure and applies the framework's hierarchical decision rule.
 
 ## Install
 
-Python 3.8+ and three scientific packages:
+Python 3.9–3.12 (the versions the test suite runs on) and three scientific packages:
 
 ```bash
 pip install numpy scipy biopython
 ```
 
 Then drop `encage_core.py` into your project, or clone this repo and import from it.
-There are no other dependencies and nothing to build.
+That is everything the library needs, and there is nothing to build.
+
+The command-line script `ferritin_regime_predictor.py` additionally needs **pandas**,
+which it uses to read `--overrides` and write the output CSV. To get the library, the
+script and the test suite in one step:
+
+```bash
+pip install -r requirements.txt
+```
+
+## Repository layout
+
+| Path | What it is |
+|---|---|
+| `encage_core.py` | **The canonical library.** Importable, no command-line assumptions — this is the file to drop into a project, and the one archived for citation |
+| `ferritin_regime_predictor.py` | Command-line script: batch-predicts over `*.pdb`, reads `--overrides`, writes a CSV. Needs pandas |
+| `reproduce_tables.py` | Reproduces Table 1 and Table 4 of the manuscript from the published descriptor values |
+| `protein_dimensions.py` | Standalone geometry helper (Dmax, convex-hull volume) |
+| `*.pdb` | The seven structures used as fixtures and as the calibration set |
+| `tests/` | Regression suite — see [Tests](#tests) |
+| `webapp/` | The Flask app behind [encage.app](https://encage.app), with its own README |
+
+`webapp/encage_core.py` and `webapp/reproduce_tables.py` are byte-identical
+vendored copies of the root modules, because the app deploys standalone from
+`webapp/` with `encage_core.py` beside `app.py`. The root copies are canonical;
+the test suite fails if the two drift apart.
 
 ## Quick start
 
@@ -134,7 +159,7 @@ Runs the full pipeline on one PDB file and returns a dict.
 | `cationic_threshold` | Override the default Regime III cutoff of +5.0. |
 | `overrides` | Dict accepting `net_charge` and/or `ses_volume_A3` — used verbatim (see *Accuracy* below). |
 | `multidomain` | `True` / `False` / `None`. See above. |
-| `chains` | Iterable of chain IDs to restrict to. HETATM records (ligands, waters, ions) are always excluded. |
+| `chains` | Iterable of chain IDs to restrict to, e.g. `["A"]` or `["A", "B", "C"]`. Applies to the geometry *and* the net charge. Default `None` uses every chain in the file. |
 
 **Returned keys**
 
@@ -150,6 +175,7 @@ Runs the full pipeline on one PDB file and returns a dict.
 | `ph`, `cationic_threshold` | float | thresholds actually used |
 | `kappa2` | float | relative shape anisotropy |
 | `multidomain` | bool \| None | echoed back |
+| `chains` | list[str] \| None | the chain selection used, or `None` for every chain |
 | `regime_number` | str | `"I"`, `"II"`, `"III"`, `"NE"`, `"II/NE (unresolved)"` |
 | `regime_label` | str | human-readable outcome |
 | `notes` | list[str] | caveats: tentative calls, high occupancy, non-standard residues, the untested status of `NE` |
@@ -183,7 +209,7 @@ otherwise — so a version match is a real guarantee that two runs are comparabl
 
 ```python
 import encage_core
-encage_core.__version__   # '0.1.0'
+encage_core.__version__   # '0.2.0'
 ```
 
 Versions below `1.0.0` are pre-publication: the descriptor thresholds and output
@@ -202,9 +228,68 @@ matches the library version you have locally.
 (268.0) and `CAVITY_DMAX_NM` (8.0) describe the equine apoferritin lumen. Pass a
 modified copy of `DEFAULTS` to `classify_regime` to re-tune for a different cage.
 
+### Which atoms count
+
+Crystallographic waters, ions and bound ligands are excluded from both the geometry
+and the net charge, as in the manuscript's methods. HETATM records that are
+covalently part of the chain are kept: selenomethionine and the like contribute
+normally, and GFP-type chromophores — formed by cyclisation of the protein's own
+residues — count towards the geometry while contributing no standard ionisable
+groups. `is_protein_residue(res)` is the single rule behind both descriptors.
+
+**Pick the chains of one functional protein.** A PDB entry often holds several
+copies of the same molecule in the asymmetric unit, and descriptors over all of
+them describe the crystal packing, not the cargo. The manuscript retained "all
+chains corresponding to a single functional protein". On files fetched straight
+from RCSB it makes a large difference:
+
+| Entry | Chains | Dmax | Manuscript |
+|---|---|---|---|
+| 1AO6 (HSA) | all (A+B) | 11.81 nm | — |
+| 1AO6 (HSA) | `["A"]` | 9.27 nm | 9.3 nm |
+| 4CHA (CT) | all (two copies) | 7.29 nm | — |
+| 4CHA (CT) | `["A","B","C"]` | 5.26 nm | 5.3 nm |
+
+The `.pdb` files in this repository are already trimmed to one functional protein,
+so they need no selection.
+
+---
+
+## Tests
+
+A regression suite covers the published descriptors, chain selection, the residue
+policy and agreement between the library and the command-line script. It needs no
+network access and no ChimeraX:
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+The structures in the repository root are the fixtures, so the suite asserts that
+the code still reproduces Table 1 and Table 4 of the manuscript. Add a case here
+whenever a descriptor or a threshold changes.
+
+### Continuous integration
+
+`.github/workflows/tests.yml` runs on every push and pull request. It has two jobs:
+
+| Job | What it checks |
+|---|---|
+| `tests` | The regression suite on Python 3.9, 3.10, 3.11 and 3.12; `reproduce_tables.py`; an end-to-end run of the command-line script over `overrides_example.csv`; and a check that the README's quick-start import actually works |
+| `webapp` | `webapp/app.py` imports against the pinned deployment dependencies, and `webapp/templates/` and `webapp/static/` still match `webapp/frontend/` — a frontend edit that was never re-synced fails the build |
+
+The suite also asserts that `webapp/`'s vendored copies match the root modules, so
+a science change that reaches the library but not the deployed app fails the build.
+
 ---
 
 ## Accuracy and limitations
+
+**Termini are counted once per protein.** The Henderson-Hasselbalch estimate adds a
+single N-/C-terminus pair however many chains the cargo has, so a multi-chain protein
+is short the extra pairs — about -0.06 charge units each at pH 7.4, well inside the
+~1-1.5 unit gap between this estimate and Prot pi. Supply a Prot pi value for the
+definitive charge.
 
 **Volume is approximated.** The manuscript uses ChimeraX solvent-excluded (SES)
 volumes. To stay dependency-free, this module instead computes a grid-based van der
@@ -248,8 +333,12 @@ identical results for identical inputs. The one caveat: the hosted version has n
 ChimeraX available, so it always uses the grid volume estimate unless you supply a
 solvent-excluded volume under Advanced options.
 
-Source, and instructions for self-hosting it:
-[github.com/scarmali/encage\_webapp](https://github.com/scarmali/encage_webapp)
+The app's source lives in [`webapp/`](webapp/) in this repository, with its own
+README covering local runs and self-hosting.
+[github.com/scarmali/encage\_webapp](https://github.com/scarmali/encage_webapp) is
+the deployment mirror that Render builds from: it holds the contents of `webapp/`
+promoted to its root, so `Procfile` and `render.yaml` sit where the platform
+expects them.
 
 ## Citation
 
