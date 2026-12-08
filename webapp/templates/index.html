@@ -6,16 +6,16 @@
 <meta name="description" content="Predict how a protein cargo will assemble inside a ferritin nanocage — upload a PDB structure or enter a PDB ID to get an instant regime prediction." />
 <meta name="theme-color" content="#1e5faa" />
 <title>enCAGE — Predict protein compatibility with apoferritin nanocages.</title>
-<link rel="icon" type="image/png" href="{{ url_for('static', filename='favicon.png') }}" />
-<link rel="apple-touch-icon" href="{{ url_for('static', filename='apple-touch-icon.png') }}" />
-<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+<link rel="icon" type="image/png" href="{{ url_for('static', filename='favicon.png') }}?v=5e6f5d89" />
+<link rel="apple-touch-icon" href="{{ url_for('static', filename='apple-touch-icon.png') }}?v=8bf7c9fb" />
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=b126c6ca" />
 </head>
 <body>
 
 <div class="toolbar">
   <div class="toolbar-inner">
     <div class="toolbar-brand">
-      <img class="logo-mark" src="{{ url_for('static', filename='logo.png') }}" alt="enCAGE logo" width="44" height="44" />
+      <img class="logo-mark" src="{{ url_for('static', filename='logo.png') }}?v=de3f8a57" alt="enCAGE logo" width="44" height="44" />
       <div class="toolbar-brand-text">
         <span class="name"><span class="name-en">en</span><span class="name-cage">CAGE</span></span>
         <span class="tag">Cargo Assessment for Guided Encapsulation</span>
@@ -341,7 +341,7 @@
     </p>
     <div class="steps-row">
       <div class="step-card step-green">
-        <span class="icon"><img src="{{ url_for('static', filename='icon-charge-informed.png') }}" alt="" width="40" height="40" /></span>
+        <span class="icon"><img src="{{ url_for('static', filename='icon-charge-informed.png') }}?v=2d1b909c" alt="" width="40" height="40" /></span>
         <p class="step-title">1. Electrostatic complementarity</p>
         <p class="step-desc">
           Net charge at pH 7.4, checked first because it can override everything else. A strongly
@@ -351,7 +351,7 @@
       </div>
       <span class="step-arrow" aria-hidden="true">›</span>
       <div class="step-card step-blue">
-        <span class="icon"><img src="{{ url_for('static', filename='icon-structure-aware.png') }}" alt="" width="40" height="40" /></span>
+        <span class="icon"><img src="{{ url_for('static', filename='icon-structure-aware.png') }}?v=5553dd2f" alt="" width="40" height="40" /></span>
         <p class="step-title">2. Steric compatibility</p>
         <p class="step-desc">
           Maximum dimension (Dmax) and cavity occupancy against the apoferritin lumen — a sphere
@@ -361,7 +361,7 @@
       </div>
       <span class="step-arrow" aria-hidden="true">›</span>
       <div class="step-card step-orange">
-        <span class="icon"><img src="{{ url_for('static', filename='icon-descriptor-guided.png') }}" alt="" width="40" height="40" /></span>
+        <span class="icon"><img src="{{ url_for('static', filename='icon-descriptor-guided.png') }}?v=23671918" alt="" width="40" height="40" /></span>
         <p class="step-title">3. Structural organisation</p>
         <p class="step-desc">
           Compact globular, or multidomain and conformationally flexible? Consulted only for
@@ -378,7 +378,7 @@
 <footer class="site-footer">
   <div class="footer-inner">
     <div class="footer-brand">
-      <img class="logo-mark" src="{{ url_for('static', filename='logo.png') }}" alt="enCAGE logo" width="45" height="45" />
+      <img class="logo-mark" src="{{ url_for('static', filename='logo.png') }}?v=de3f8a57" alt="enCAGE logo" width="45" height="45" />
       <div>
         <p class="name"><span class="name-en">en</span><span class="name-cage">CAGE</span></p>
         <p class="desc">Descriptor-guided framework for predicting protein encapsulation in apoferritin nanocages.</p>
@@ -408,6 +408,6 @@
   </div>
 </footer>
 
-<script src="{{ url_for('static', filename='script.js') }}"></script>
+<script src="{{ url_for('static', filename='script.js') }}?v=aab40df0"></script>
 </body>
 </html>

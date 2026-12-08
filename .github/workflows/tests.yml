@@ -60,6 +60,10 @@ jobs:
   # templates/ and static/ are generated from frontend/ by sync_frontend.py, so
   # a frontend edit that was never synced would ship a stale page: this job
   # regenerates them and fails if the result differs from what is committed.
+  # frontend/ is checked too, because sync_frontend.py writes the asset version
+  # stamps back into frontend/*.html: an edit to style.css that was never synced
+  # leaves a stamp pointing at the previous contents, and returning visitors
+  # keep their cached copy.
   webapp:
     name: webapp
     runs-on: ubuntu-latest
@@ -80,8 +84,8 @@ jobs:
         working-directory: webapp
         run: python -c "import app; print('encage_core', app.ENCAGE_VERSION)"
 
-      - name: templates/ and static/ are in sync with frontend/
+      - name: frontend/, templates/ and static/ are in sync
         run: |
           python webapp/sync_frontend.py
-          git diff --exit-code -- webapp/templates webapp/static \
-            || { echo '::error::webapp/templates or webapp/static is out of date — run "python webapp/sync_frontend.py" and commit the result'; exit 1; }
+          git diff --exit-code -- webapp/frontend webapp/templates webapp/static \
+            || { echo '::error::webapp/frontend, webapp/templates or webapp/static is out of date — run "python webapp/sync_frontend.py" and commit the result'; exit 1; }
