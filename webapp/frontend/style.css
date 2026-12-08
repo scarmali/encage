@@ -433,6 +433,32 @@ a { color: var(--blue-600); }
 }
 @media (max-width: 760px) {
   .hero { background-position: 78% center; }
+  /* On a phone the heading wraps to three lines and crosses the densest part
+     of the cage, so the 60px top fade is not enough: carry it down the whole
+     hero. It sits at z-index 1, under .hero-inner, so it veils the image
+     without touching the text.
+
+     The text occupies 15-90% of the hero here: heading 15-43%, sub 46-76%,
+     pill 81-90%. The sub is what sets the strength, not the heading: it is
+     16.8px body text needing 4.5:1 and was sitting at 2.0-3.7:1 over the
+     cage, while the 27.2px/800 heading needs only 3.0:1 and clears 5.1:1
+     unveiled. So the veil is weakest at the top, where it would cost the
+     most and buy the least, and peaks across the sub.
+
+     0.72 puts the sub at 5.0:1 against the 1st-percentile pixel of
+     hero-cage.png and 4.5:1 against its single darkest (measured L=0.305
+     and 0.508), and still leaves roughly a third of the image showing. */
+  .hero::before {
+    height: 100%;
+    background: linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0.45) 0%,
+      rgba(255, 255, 255, 0.55) 30%,
+      rgba(255, 255, 255, 0.72) 55%,
+      rgba(255, 255, 255, 0.72) 76%,
+      rgba(255, 255, 255, 0.4) 100%
+    );
+  }
 }
 .hero-title {
   position: relative;
