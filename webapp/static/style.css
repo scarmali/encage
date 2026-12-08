@@ -496,13 +496,24 @@ a { color: var(--blue-600); }
   font-weight: 800;
   line-height: 1.25;
   letter-spacing: -0.01em;
-  margin: 0 0 16px;
+  margin: 0 0 10px;
 }
 .grad-word {
   background: linear-gradient(90deg, var(--blue-600) 0%, var(--green-500) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+/* Sits between the h1 and the sub: larger and darker than the sub so the
+   three lines read as a clear descent, not as two competing subtitles. */
+.hero-tagline {
+  position: relative;
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.45;
+  max-width: 680px;
+  margin: 0 auto 12px;
 }
 .hero-sub {
   position: relative;
@@ -526,8 +537,20 @@ a { color: var(--blue-600); }
   margin: 0;
 }
 .hero-pill strong { color: var(--green-600); }
+a.hero-pill {
+  text-decoration: none;
+  transition: background 0.15s ease, box-shadow 0.15s ease;
+}
+a.hero-pill:hover,
+a.hero-pill:focus-visible {
+  background: var(--green-200, var(--green-100));
+  box-shadow: 0 0 0 1px var(--green-600);
+}
+.hero-pill-ext { opacity: 0.55; margin-left: -2px; }
+a.hero-pill:hover .hero-pill-ext { opacity: 1; }
 @media (max-width: 640px) {
   .hero-title { font-size: 1.7rem; }
+  .hero-tagline { font-size: 1.02rem; }
 }
 
 .mini-icon {
