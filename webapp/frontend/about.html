@@ -350,8 +350,8 @@
           <div class="card-body">
             <p class="results-overview-eyebrow">Three checks, in this order</p>
             <p class="results-overview-lede">
-              Each check can settle the outcome on its own. Only cargo that passes the charge check
-              is tested for size, and only oversized cargo is tested on structural organisation.
+              Each check can settle the outcome on its own, so only what survives one reaches the
+              next. Electrostatics goes first because it overrides everything else.
             </p>
             <div class="pipeline-row results-check-row">
               <div class="pipeline-step">
@@ -372,7 +372,6 @@
                 <p class="pipeline-desc">If oversized, could a multidomain or flexible architecture repack to fit?</p>
               </div>
             </div>
-            <p class="results-overview-footer">Electrostatics is checked first because it can override everything else.</p>
           </div>
         </section>
 
@@ -397,12 +396,6 @@
                 Your cargo is compact and charge-compatible, so it is enclosed inside the lumen as
                 the cage reassembles — the productive outcome the framework is designed to find.
               </p>
-              <p class="regime-card-sub">Typical characteristics</p>
-              <ul class="regime-card-list">
-                <li>Fits within the ~8 nm cavity</li>
-                <li>Near-neutral, not strongly cationic</li>
-                <li>Compact globular architecture</li>
-              </ul>
               <p class="regime-card-sub">What to expect</p>
               <p class="regime-card-expect">
                 Discrete, intact nanocages with the cargo inside. In the calibration study this was
@@ -425,12 +418,6 @@
                 conformationally flexible proteins can rearrange as the cage closes. Human serum
                 albumin exceeds the cavity along its longest axis and is still accommodated.
               </p>
-              <p class="regime-card-sub">Typical characteristics</p>
-              <ul class="regime-card-list">
-                <li>Charge-compatible</li>
-                <li>Larger than the nominal cavity</li>
-                <li>Multidomain or flexible, with interdomain give</li>
-              </ul>
               <p class="regime-card-sub">What to expect</p>
               <p class="regime-card-expect">
                 Intact cages, but lower and more variable loading. Worth testing — not a certainty.
@@ -451,12 +438,6 @@
                 reassembly, so instead of a loaded cage the system forms heteroprotein complex
                 coacervates — dense, irregular clusters of the two proteins.
               </p>
-              <p class="regime-card-sub">Typical characteristics</p>
-              <ul class="regime-card-list">
-                <li>Net charge above the cationic threshold</li>
-                <li>Electrostatics dominates the assembly pathway</li>
-                <li>Often fits the cavity perfectly well</li>
-              </ul>
               <p class="regime-card-sub">What to expect</p>
               <p class="regime-card-expect">
                 No discrete cages, poorer colloidal stability, and cargo that is sequestered rather
@@ -493,11 +474,11 @@
             </div>
             <div class="ne-box ne-why-box">
               <p class="ne-box-title"><span class="icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5" stroke-linecap="round"/><circle cx="12" cy="7.8" r="0.9" fill="currentColor" stroke="none"/></svg></span>Why isn't this "Regime IV"?</p>
-              <p>Regimes I–III were each characterised experimentally. This outcome was not.</p>
               <p>
-                It follows from the logic of the framework rather than from data — the calibration
-                panel contained no oversized, rigid, single-domain cargo — so it is reported without
-                a numeral, as a prediction that remains to be tested.
+                Regimes I–III were each characterised experimentally; this outcome was not. The
+                calibration panel held no oversized, rigid, single-domain cargo, so it follows from
+                the framework's logic rather than from data — and is reported without a numeral, as
+                a prediction still to be tested.
               </p>
             </div>
           </div>
@@ -597,7 +578,7 @@
 
         <div class="callout-info">
           <span class="callout-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5" stroke-linecap="round"/><circle cx="12" cy="7.8" r="0.9" fill="currentColor" stroke="none"/></svg></span>
-          <p><strong>Remember:</strong> loading a cargo is not the same as keeping it useful. Only Regime I preserved cargo function in the calibration study, so look at colloidal behaviour, substrate accessibility and activity alongside encapsulation efficiency.</p>
+          <p><strong>Remember:</strong> loading a cargo is not the same as keeping it useful — judge colloidal behaviour, substrate accessibility and activity alongside encapsulation efficiency.</p>
         </div>
       </div>
 
@@ -640,10 +621,6 @@
                 <span>Regime II, or no encapsulation</span>
               </div>
             </div>
-            <p class="mini-pipeline-footer">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5" stroke-linecap="round"/><circle cx="12" cy="7.8" r="0.9" fill="currentColor" stroke="none"/></svg>
-              Volume, dimensions and shape anisotropy are reported as context, not thresholds.
-            </p>
           </div>
         </div>
 
@@ -764,116 +741,49 @@
             </div>
           </div>
 
-          <div class="descriptor-row" id="desc-volratio">
-            <div class="descriptor-row-icon-col">
-              <span class="descriptor-icon-badge badge-green"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.2" fill="currentColor" stroke="none"/></svg></span>
-              <p class="descriptor-row-name">Cavity occupancy (volume ratio)</p>
-              <span class="tag tag-supporting">Context</span>
-            </div>
-            <div>
-              <p class="col-heading">What it is, and how it is calculated</p>
-              <p>
-                The cargo's molecular volume divided by the cavity volume, with the lumen treated as
-                a 268 nm³ sphere about 8 nm across.
-              </p>
-            </div>
-            <div>
-              <p class="col-heading">Why it matters</p>
-              <p>
-                It puts the cargo's bulk on a common scale with the cage. High occupancy leaves
-                little room for water or for the cage to flex, which can reduce loading efficiency.
-              </p>
-            </div>
-            <div class="descriptor-rot">
-              <p class="col-heading">For reference</p>
-              <p class="rule-freetext">
-                No threshold — occupancy plays no part in the decision. Every published cargo, both
-                in-house and from the literature, sits between 0.03 and 0.28.
-              </p>
-            </div>
-          </div>
+        </div>
 
-          <div class="descriptor-row" id="desc-volume">
-            <div class="descriptor-row-icon-col">
-              <span class="descriptor-icon-badge badge-green"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9Z"/></svg></span>
-              <p class="descriptor-row-name">Molecular volume</p>
-              <span class="tag tag-supporting">Context</span>
-            </div>
-            <div>
-              <p class="col-heading">What it is, and how it is calculated</p>
-              <p>
-                The physical volume the protein occupies, in nm³, before being expressed as a
-                fraction of the cavity.
-              </p>
-              <details class="learn-more"><summary>Details</summary><p>By default this is a fast grid-based van der Waals union approximation (0.9 Å spacing). It underestimates a true solvent-excluded volume, because no probe is rolled over the surface. The published values came from solvent-excluded surfaces in ChimeraX; if you have one, enter it under Advanced options and it is used verbatim.</p></details>
-            </div>
-            <div>
-              <p class="col-heading">Why it matters</p>
-              <p>It is what cavity occupancy is calculated from, and it lets cargos of different shapes be compared on one scale.</p>
-            </div>
-            <div class="descriptor-rot">
-              <p class="col-heading">For reference</p>
-              <p class="rule-freetext">Compare against the <strong>268 nm³</strong> cavity.</p>
-            </div>
+        <div class="validation-table-card">
+          <p class="section-label">Also reported, as context</p>
+          <p class="regime-section-lede">
+            These four values are measured and shown alongside every prediction, but none of them
+            enters the decision. Read them to understand <em>why</em> a cargo sits where it does.
+          </p>
+          <div class="validation-table-wrap">
+            <table class="validation-table">
+              <thead>
+                <tr><th>Value</th><th>What it is</th><th>What it tells you</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Cavity occupancy</strong><br/>(volume ratio)</td>
+                  <td>Molecular volume ÷ the 268 nm³ lumen, treated as a sphere ~8 nm across.</td>
+                  <td>How much of the cage the cargo fills. High occupancy leaves little room for water or for the cage to flex. Published cargo spans 0.03–0.28.</td>
+                </tr>
+                <tr>
+                  <td><strong>Molecular volume</strong></td>
+                  <td>The volume the protein occupies, in nm³.</td>
+                  <td>What occupancy is calculated from, and a common scale for cargos of different shapes.</td>
+                </tr>
+                <tr>
+                  <td><strong>Length × width<br/>× thickness</strong></td>
+                  <td>Extents along the principal axes, from PCA of the coordinate covariance matrix.</td>
+                  <td>The shape behind a single Dmax: an elongated protein and a bulky one can share a maximum dimension yet pack very differently.</td>
+                </tr>
+                <tr>
+                  <td><strong>Shape anisotropy</strong><br/>(κ²)</td>
+                  <td>0 for a sphere, 1 for a rod, from the same axes. Independent of size.</td>
+                  <td>Whether a large Dmax is genuine bulk or an elongated shape that might still thread into the cavity.</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
-
-          <div class="descriptor-row" id="desc-lwt">
-            <div class="descriptor-row-icon-col">
-              <span class="descriptor-icon-badge badge-indigo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 16 16 4l4 4L8 20Z"/><path d="m14 6 4 4M11 9l2 2M8 12l2 2" stroke-linecap="round"/></svg></span>
-              <p class="descriptor-row-name">Length × width × thickness</p>
-              <span class="tag tag-supporting">Context</span>
-            </div>
-            <div>
-              <p class="col-heading">What it is, and how it is calculated</p>
-              <p>
-                The structure is rotated onto its principal axes by principal component analysis of
-                the coordinate covariance matrix; the extents along those axes give length, width
-                and thickness.
-              </p>
-            </div>
-            <div>
-              <p class="col-heading">Why it matters</p>
-              <p>
-                It shows the shape behind a single Dmax value — an elongated protein and a bulky one
-                can share the same maximum dimension while packing very differently.
-              </p>
-            </div>
-            <div class="descriptor-rot">
-              <p class="col-heading">For reference</p>
-              <p class="rule-freetext">No threshold. Read alongside Dmax and shape anisotropy.</p>
-            </div>
-          </div>
-
-          <div class="descriptor-row" id="desc-kappa">
-            <div class="descriptor-row-icon-col">
-              <span class="descriptor-icon-badge badge-indigo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="12" r="4"/><rect x="13" y="9" width="9" height="6" rx="3"/></svg></span>
-              <p class="descriptor-row-name">Shape anisotropy (κ²)</p>
-              <span class="tag tag-supporting">Context</span>
-            </div>
-            <div>
-              <p class="col-heading">What it is, and how it is calculated</p>
-              <p>
-                A value from 0 (a perfect sphere) to 1 (a rod), from the same principal axes using
-                the standard relative-shape-anisotropy formula. It is independent of overall size.
-              </p>
-            </div>
-            <div>
-              <p class="col-heading">Why it matters</p>
-              <p>
-                It helps judge whether a large Dmax reflects genuine bulk, or an elongated shape
-                that might still thread into the cavity.
-              </p>
-            </div>
-            <div class="descriptor-rot">
-              <p class="col-heading">For reference</p>
-              <div class="threshold-bar mini-threshold">
-                <div class="threshold-marker" style="left:16%"></div>
-              </div>
-              <div class="threshold-axis"><span>0 = sphere</span><span>1 = rod</span></div>
-              <p class="example-note">Reported for interpretation only — it plays no part in the decision scheme.</p>
-            </div>
-          </div>
-
+          <p class="example-note">
+            Molecular volume defaults to a grid-based van der Waals approximation (0.9 Å spacing),
+            which underestimates a true solvent-excluded volume because no probe is rolled over the
+            surface. The published values came from solvent-excluded surfaces in ChimeraX — enter one
+            under Advanced options and it is used verbatim.
+          </p>
         </div>
 
         <section class="category-section">
