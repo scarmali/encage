@@ -2385,3 +2385,151 @@ table.validation-table td:first-child { font-weight: 600; }
   margin: 0 0 6px;
 }
 .footer-cite a { font-weight: 700; }
+
+/* ==========================================================================
+   About page primitives
+   --------------------------------------------------------------------------
+   The About page previously carried 78 component families, 16 different
+   heading mechanisms and 112 boxed elements, so nothing on it could recede
+   and the page read as busy regardless of word count. Everything there now
+   uses the small vocabulary below:
+
+     .doc-h2 / .doc-h3    the only two heading levels inside a section
+     .doc-lede            one introductory line per page
+     .doc-block           a plain run of prose; the default
+     .doc-note            the one callout, with a --warn modifier
+     .doc-table           the one table
+     .doc-card            the one card, for genuinely discrete units only
+     .doc-steps / .doc-facts   ordered steps, and term/value pairs
+
+   Rule of thumb when adding to this page: reach for prose first. A card or a
+   callout should mean "this is different", which it cannot do if everything
+   is one.
+   ========================================================================== */
+
+.doc-section { margin: 0 0 2.75rem; }
+.doc-section:last-child { margin-bottom: 0; }
+
+.doc-h2 {
+  font-size: 1.12rem;
+  font-weight: 650;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+  margin: 0 0 0.5rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.doc-h3 {
+  font-size: 0.97rem;
+  font-weight: 650;
+  color: var(--ink);
+  margin: 1.5rem 0 0.35rem;
+}
+
+.doc-lede {
+  font-size: 1.02rem;
+  color: var(--ink-soft);
+  line-height: 1.6;
+  margin: 0 0 1.75rem;
+}
+
+.doc-block { max-width: 68ch; }
+.doc-block p { margin: 0 0 0.85rem; line-height: 1.68; }
+.doc-block p:last-child { margin-bottom: 0; }
+.doc-block ul { margin: 0 0 0.85rem; padding-left: 1.15rem; }
+.doc-block li { margin-bottom: 0.3rem; line-height: 1.6; }
+
+/* The single callout. Default is quiet; --warn is the only louder variant. */
+.doc-note {
+  border-left: 3px solid var(--border);
+  background: #f8fafd;
+  padding: 0.85rem 1.1rem;
+  border-radius: 0 8px 8px 0;
+  margin: 1.5rem 0;
+}
+.doc-note p { margin: 0 0 0.5rem; line-height: 1.6; font-size: 0.93rem; color: var(--ink-soft); }
+.doc-note p:last-child { margin-bottom: 0; }
+.doc-note strong { color: var(--ink); }
+.doc-note--warn { border-left-color: var(--orange-500); background: #fff8ef; }
+
+/* The single table. */
+.doc-table-wrap { overflow-x: auto; margin: 0.9rem 0 0.75rem; }
+.doc-table { width: 100%; border-collapse: collapse; font-size: 0.89rem; }
+.doc-table th {
+  text-align: left;
+  font-weight: 650;
+  color: var(--ink-soft);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.5rem 0.9rem 0.5rem 0;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+.doc-table td {
+  padding: 0.7rem 0.9rem 0.7rem 0;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+.doc-table td:first-child { color: var(--ink); font-weight: 550; }
+.doc-table tr:last-child td { border-bottom: none; }
+
+/* The single card, for genuinely discrete units (the regimes, the examples). */
+.doc-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.25rem;
+}
+.doc-card p { line-height: 1.6; }
+.doc-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+/* Ordered steps: replaces four separate icon-and-arrow pipeline components. */
+.doc-steps { list-style: none; counter-reset: s; margin: 1rem 0 0; padding: 0; }
+.doc-steps > li {
+  counter-increment: s;
+  position: relative;
+  padding-left: 2.1rem;
+  margin-bottom: 0.8rem;
+  line-height: 1.6;
+  max-width: 68ch;
+}
+.doc-steps > li::before {
+  content: counter(s);
+  position: absolute;
+  left: 0; top: 0.05rem;
+  width: 1.45rem; height: 1.45rem;
+  border-radius: 50%;
+  background: #eef3fa;
+  color: var(--blue-600);
+  font-size: 0.78rem;
+  font-weight: 650;
+  display: flex; align-items: center; justify-content: center;
+}
+.doc-steps strong { color: var(--ink); }
+
+/* Term/value pairs: replaces the glance list and the thresholds list. */
+.doc-facts { margin: 0.75rem 0 0; }
+.doc-facts > div {
+  display: flex;
+  gap: 1rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.9rem;
+}
+.doc-facts > div:last-child { border-bottom: none; }
+.doc-facts dt { flex: 0 0 9.5rem; color: var(--ink-soft); }
+.doc-facts dd { margin: 0; color: var(--ink); }
+
+@media (max-width: 640px) {
+  .doc-facts > div { flex-direction: column; gap: 0.15rem; }
+  .doc-facts dt { flex: none; }
+}
