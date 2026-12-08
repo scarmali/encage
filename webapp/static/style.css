@@ -448,17 +448,6 @@ a { color: var(--blue-600); }
   background-clip: text;
   color: transparent;
 }
-/* Sits between the h1 and the sub: larger and darker than the sub so the
-   three lines read as a clear descent, not as two competing subtitles. */
-.hero-tagline {
-  position: relative;
-  font-size: 1.15rem;
-  font-weight: 600;
-  color: var(--ink);
-  line-height: 1.45;
-  max-width: 680px;
-  margin: 0 auto 12px;
-}
 .hero-sub {
   position: relative;
   font-size: 1.05rem;
@@ -490,11 +479,8 @@ a.hero-pill:focus-visible {
   background: var(--green-200, var(--green-100));
   box-shadow: 0 0 0 1px var(--green-600);
 }
-.hero-pill-ext { opacity: 0.55; margin-left: -2px; }
-a.hero-pill:hover .hero-pill-ext { opacity: 1; }
 @media (max-width: 640px) {
   .hero-title { font-size: 1.7rem; }
-  .hero-tagline { font-size: 1.02rem; }
 }
 
 .mini-icon {
